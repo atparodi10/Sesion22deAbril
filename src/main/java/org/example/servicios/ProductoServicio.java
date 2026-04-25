@@ -2,57 +2,63 @@ package org.example.servicios;
 
 import org.example.interfaces.ProductoInterface;
 import org.example.modelo.Producto;
-
 import java.util.ArrayList;
 import java.util.List;
 
 public class ProductoServicio implements ProductoInterface {
-
-    private List<Producto> productos;
-
-    public ProductoServicio() {
-        this.productos = new ArrayList<>();
-    }
+    private List<Producto> listaProductos = new ArrayList<>();
 
     @Override
-    public void agregar_producto(String nombre, double precio, int cantidad) {
-        this.productos.add(new Producto(nombre, cantidad, precio));
-
+    public void agregarProducto(String nombre, double precio, int cantidad) {
+        listaProductos.add(new Producto(nombre, cantidad, precio));
     }
-
 
     @Override
     public List<Producto> getProductos() {
-        return productos;
+        return listaProductos;
     }
 
-    public double getMonto()
-    {
-        double total = 0, monto = 0;
-        for (Producto producto : productos) {
-            total = producto.getCantidad() * producto.getPrecio();
-            monto += total;
-        }
-        return monto;
+    @Override
+    public boolean eliminarProducto(String nombre) {
+        return listaProductos.removeIf(p -> p.getNombre().equalsIgnoreCase(nombre));
     }
 
-    public StringBuilder getFacatura()
-    {
-        StringBuilder factura = new StringBuilder();
-
-        factura.append("Factura");
-        factura.append("\n");
-        for (Producto producto : productos) {
-            factura.append(producto.getNombre());
-            factura.append(" | ");
-            factura.append(producto.getPrecio());
-            factura.append(" | ");
-            factura.append(producto.getCantidad());
-            factura.append(" | ");
-            factura.append(producto.getPrecio() * producto.getCantidad());
-            factura.append(" | ");
+    @Override
+    public boolean editarProducto(String nombre, double precio, int cantidad) {
+        for (Producto p : listaProductos) {
+            if (p.getNombre().equalsIgnoreCase(nombre)) {
+                p.setPrecio(precio);
+                p.setCantidad(cantidad);
+                return true;
+            }
         }
-        factura.append(this.getMonto());
-        return factura;
+        return false;
+    }
+
+    @Override
+    public boolean buscarProducto(String nombre, int cantidad, double precio) {
+        return listaProductos.contains(new Producto(nombre, cantidad, precio));
+    }
+
+    // Método adicional usado en tu Main
+    public String buscarProducto(String nombre) {
+        for (Producto p : listaProductos) {
+            if (p.getNombre().equalsIgnoreCase(nombre)) return p.toString();
+        }
+        return "Producto no encontrado.";
+    }
+
+    public String getFactura() {
+        if (listaProductos.isEmpty()) return "No hay productos.";
+        StringBuilder sb = new StringBuilder("--- Factura ---\n");
+        for (Producto p : listaProductos) {
+            sb.append(p.getNombre()).append(" x").append(p.getCantidad())
+                    .append(" - $").append(p.getPrecio()).append("\n");
+        }
+        return sb.toString();
+    }
+
+    public double getMonto() {
+        return listaProductos.stream().mapToDouble(p -> p.getPrecio() * p.getCantidad()).sum();
     }
 }
